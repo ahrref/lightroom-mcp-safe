@@ -1,6 +1,6 @@
 {
   "name": "lightroom-mcp-safe",
-  "version": "1.0.6",
+  "version": "1.0.9",
   "description": "Hardened, professional MCP server for Adobe Lightroom Classic 15/16: local Lua plugin with HMAC-signed loopback polling, no code execution, approval for dangerous and bulk operations, folder allowlists and a full non-destructive catalog, develop, masking and export toolset.",
   "license": "MIT",
   "private": true,

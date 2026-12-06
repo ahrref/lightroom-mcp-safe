@@ -29,7 +29,7 @@ end
 Core.registerOp("export.photos", "write", function(args)
   local photos = Core.photos(args)
   Core.bulkCheck(#photos, "Export")
-  local folder = Core.checkPath("output", args.folder, true)
+  local folder = Core.nativePath(Core.checkPath("output", args.folder, true))
   if LrFileUtils.exists(folder) ~= "directory" then Core.fail("PATH_DENIED", "Output folder not found") end
   local format = args.format or "JPEG"
   if not FORMATS[format] then Core.fail("BAD_ARGS", "Unsupported format") end

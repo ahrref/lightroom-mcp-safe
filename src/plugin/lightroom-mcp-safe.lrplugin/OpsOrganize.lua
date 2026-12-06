@@ -221,7 +221,8 @@ end
 reg("organize.import", "danger", function(args)
   if type(args.paths) ~= "table" or #args.paths == 0 then Core.fail("BAD_ARGS", "paths required") end
   local files = {}
-  for _, path in ipairs(args.paths) do
+  for _, rawPath in ipairs(args.paths) do
+    local path = Core.nativePath(rawPath)
     if LrFileUtils.exists(path) == "directory" then
       Core.checkPath("media", path, true)
       local iter = args.recursive and LrFileUtils.recursiveFiles(path) or LrFileUtils.files(path)
@@ -239,16 +240,21 @@ reg("organize.import", "danger", function(args)
   end
   local cat = Core.catalog()
   local collection = args.collectionId and regular(args.collectionId) or nil
-  local added, skipped, failed = {}, 0, 0
+  local added, skipped, failed, errors = {}, 0, 0, Json.array()
   for i = 1, #files, 50 do
     Core.withWrite("AI: Import photos", function()
       for j = i, math.min(i + 49, #files) do
-        local f = files[j]
+        local f = Core.nativePath(files[j])
         if cat:findPhotoByPath(f) then
           skipped = skipped + 1
         else
           local ok, photo = LrTasks.pcall(function() return cat:addPhoto(f) end)
-          if ok and photo then added[#added + 1] = photo else failed = failed + 1 end
+          if ok and photo then
+            added[#added + 1] = photo
+          else
+            failed = failed + 1
+            if #errors < 5 then errors[#errors + 1] = LrPathUtils.leafName(f) .. ": " .. Core.scrub(ok and "Lightroom returned no photo" or photo) end
+          end
         end
       end
     end)
@@ -258,7 +264,7 @@ reg("organize.import", "danger", function(args)
   end
   local ids = Json.array()
   for i = 1, math.min(#added, 200) do ids[i] = Core.uuid(added[i]) end
-  return { imported = #added, alreadyInCatalog = skipped, failed = failed, photos = ids }
+  return { imported = #added, alreadyInCatalog = skipped, failed = failed, errors = errors, photos = ids }
 end)
 
 reg("organize.removeFromCatalog", "danger", function(args)

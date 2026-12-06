@@ -33,8 +33,8 @@ type State = {
   photos: Array<{ id: string; rating: number | null; pick: number; label: string; title?: string; dev: Record<string, unknown>; snapshots: string[]; kw: string }>;
 };
 
-async function boot(opts: { approve?: boolean; accept?: boolean; native?: boolean; secretOverride?: string; bulk?: number; skew?: number } = {}) {
-  writeConfig(home, ConfigSchema.parse({ roots: { media: [media], output: [output] }, approvalTimeoutMs: 10_000, bulkApprovalThreshold: opts.bulk ?? 50 }));
+async function boot(opts: { approve?: boolean; accept?: boolean; native?: boolean; secretOverride?: string; bulk?: number; skew?: number; cfg?: Record<string, unknown> } = {}) {
+  writeConfig(home, ConfigSchema.parse({ roots: { media: [media], output: [output] }, approvalTimeoutMs: 10_000, bulkApprovalThreshold: opts.bulk ?? 50, ...(opts.cfg ?? {}) }));
   bridge = new BridgeServer(home, () => undefined, 300);
   await bridge.start(0);
   let pluginAppData = appData;
@@ -207,6 +207,19 @@ d("end to end with the real Lua plugin", () => {
     const s = await finish();
     expect(s.confirms).toBe(2);
     expect(s.photos).toHaveLength(6);
+  }, 60_000);
+
+  it("with import and grant approvals switched off they run without a dialog, other dangerous operations still ask", async () => {
+    await boot({ approve: false, cfg: { approvalForImport: false, approvalForGrants: false } });
+    await waitConnected();
+    const imp = await call("photos_import", { paths: [join(media, "new.jpg")] });
+    expect(imp.json.data).toMatchObject({ imported: 1 });
+    const grant = await call("folder_grant", { path: outside, purposes: ["output"] });
+    expect(grant.json.data).toMatchObject({ added: ["output"] });
+    const reset = await call("develop_reset", { photos: ["UUID-0001-AAAA"] });
+    expect(reset.text).toMatch(/DENIED/);
+    const s = await finish();
+    expect(s.confirms).toBe(1);
   }, 60_000);
 
   it("reports not accepting when the kill switch is off, and runs nothing", async () => {

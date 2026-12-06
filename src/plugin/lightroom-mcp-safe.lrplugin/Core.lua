@@ -21,7 +21,7 @@ local LrPrefs = import "LrPrefs"
 local Json = require "Json"
 
 local Core = {
-  VERSION = "1.0.6",
+  VERSION = "1.0.9",
   ops = {},
   accept = false,
   pending = 0,
@@ -34,6 +34,8 @@ local Core = {
   config = {
     approvalForWrites = false,
     approvalForDanger = true,
+    approvalForImport = true,
+    approvalForGrants = true,
     bulkApprovalThreshold = 50,
     previewMaxPx = 1024,
     roots = { media = {}, output = {} },
@@ -152,6 +154,8 @@ function Core.setConfig(cfg)
   local c = Core.config
   if type(cfg.approvalForWrites) == "boolean" then c.approvalForWrites = cfg.approvalForWrites end
   if type(cfg.approvalForDanger) == "boolean" then c.approvalForDanger = cfg.approvalForDanger end
+  if type(cfg.approvalForImport) == "boolean" then c.approvalForImport = cfg.approvalForImport end
+  if type(cfg.approvalForGrants) == "boolean" then c.approvalForGrants = cfg.approvalForGrants end
   if type(cfg.bulkApprovalThreshold) == "number" and cfg.bulkApprovalThreshold >= 1 then c.bulkApprovalThreshold = cfg.bulkApprovalThreshold end
   if type(cfg.previewMaxPx) == "number" and cfg.previewMaxPx >= 128 and cfg.previewMaxPx <= 2048 then c.previewMaxPx = cfg.previewMaxPx end
   if type(cfg.roots) == "table" then
@@ -295,6 +299,12 @@ function Core.openInDevelop(photo)
   end
 end
 
+--- Path in the operating system's own form (Lightroom on Windows refuses forward slashes when adding photos).
+function Core.nativePath(path)
+  if Core.isWindows and type(path) == "string" then return (path:gsub("/", "\\")) end
+  return path
+end
+
 function Core.baseName(path)
   if type(path) ~= "string" then return nil end
   return path:match("([^/\\]+)$") or path
@@ -317,9 +327,15 @@ function Core.run(req)
   local args = type(req.args) == "table" and req.args or {}
 
   Core.currentApproved = false
-  local needs = (req.op == "system.grantFolder")
-    or (entry.level == "danger" and Core.config.approvalForDanger)
-    or (entry.level == "write" and Core.config.approvalForWrites)
+  local needs
+  if req.op == "system.grantFolder" then
+    needs = Core.config.approvalForGrants
+  elseif req.op == "organize.import" then
+    needs = Core.config.approvalForDanger and Core.config.approvalForImport
+  else
+    needs = (entry.level == "danger" and Core.config.approvalForDanger)
+      or (entry.level == "write" and Core.config.approvalForWrites)
+  end
   if needs then
     local details
     if req.op == "system.grantFolder" then

@@ -67,6 +67,12 @@ fails(function() Core.checkPath("output", "/home/u/Photos", true) end, "PATH_DEN
 fails(function() Core.checkPath("media", "relative/a.jpg") end, "PATH_DENIED", "relative refused")
 fails(function() Core.checkPath("media", "/home/u/Photos/a\0.jpg") end, "PATH_DENIED", "nul refused")
 
+-- Native paths
+Core.isWindows = true
+check(Core.nativePath("C:/Users/AH/a b/x.ARW") == "C:\\Users\\AH\\a b\\x.ARW", "windows native path")
+Core.isWindows = false
+check(Core.nativePath("/home/u/x.jpg") == "/home/u/x.jpg", "posix path unchanged")
+
 -- Develop allowlist
 check(Dev.validate({ Exposure2012 = 1, ConvertToGrayscale = true }) ~= nil, "valid settings")
 fails(function() Dev.validate({ Exposure2012 = 7 }) end, "BAD_ARGS", "out of range refused")

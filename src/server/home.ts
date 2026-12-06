@@ -30,8 +30,12 @@ export const ConfigSchema = z.object({
     })
     .default({ media: [], output: [] }),
   approvalForWrites: z.boolean().default(false),
-  /** When false, danger-level operations run without Approve in the panel (folder grants always ask). Opt-in via setup --no-danger-approval. */
+  /** When false, danger-level operations run without Approve in the panel (folder grants have their own switch). Opt-in via setup --no-danger-approval. */
   approvalForDanger: z.boolean().default(true),
+  /** When false, photos_import runs without Approve (imports stay limited to allowed media folders). Opt-in via setup --no-import-approval. */
+  approvalForImport: z.boolean().default(true),
+  /** When false, folder_grant runs without Approve. Drive roots, the home folder, hidden, system and application-data folders are still refused. Opt-in via setup --no-grant-approval. */
+  approvalForGrants: z.boolean().default(true),
   approvalTimeoutMs: z.number().int().min(10_000).max(900_000).default(170_000),
   auditRetentionDays: z.number().int().min(1).max(3650).default(30),
   /** Longest edge of preview images sent to the AI client. */

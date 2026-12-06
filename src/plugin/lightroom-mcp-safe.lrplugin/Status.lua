@@ -10,6 +10,8 @@ return function()
   lines[#lines + 1] = "Pairing key: " .. (Core.secret and "found" or "missing (run the installer)")
   lines[#lines + 1] = "Ports polled: 127.0.0.1:" .. Core.basePort .. "-" .. (Core.basePort + Bridge.PORT_COUNT - 1)
   lines[#lines + 1] = "Approval for dangerous operations: " .. (Core.config.approvalForDanger and "on" or "off")
+  lines[#lines + 1] = "Approval for imports: " .. ((Core.config.approvalForDanger and Core.config.approvalForImport) and "on" or "off")
+  lines[#lines + 1] = "Approval for folder grants: " .. (Core.config.approvalForGrants and "on" or "off")
   lines[#lines + 1] = "Approval above " .. Core.config.bulkApprovalThreshold .. " photos: on"
   lines[#lines + 1] = "Signature engine: " .. (Crypto.native and "Lightroom native" or "built-in")
   lines[#lines + 1] = "Plugin version: " .. Core.VERSION

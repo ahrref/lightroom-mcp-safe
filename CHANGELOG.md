@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.9 - 2026-12-07
+- New opt-in switches for owners who do not want to click Approve for routine work: `setup --no-import-approval` (photos_import runs without the dialog; still limited to allowed media folders) and `setup --no-grant-approval` (folder_grant runs without the dialog; drive roots, the home folder, hidden, system and application-data folders are still refused). Both default to asking. Removing photos from the catalog, resetting edits and deleting masks keep their own approval. Undo with `--import-approval` / `--grant-approval`.
+- Status (lr_status, the plugin status window and setup output) shows both switches.
+
+## 1.0.8 - 2026-12-07
+- Fix (found while importing real photos on Windows): Lightroom refused to add photos given with forward slashes ("could not be read"); paths are now converted to the native Windows form before import and export.
+- photos_import now reports the first errors Lightroom gives instead of only a failure count.
+- Verified on the real machine: approval dialogs for folder grants and imports appear and wait for the user.
+
 ## 1.0.6 - 2026-12-07
 - Lighter polling: instead of 10 parallel tasks polling all ports every few seconds (on Windows each refused loopback connection takes about 2 s), one discovery task tries the ports one after another every 15 s, and only a port with a live server gets its own long-polling task, which ends when the server goes away.
 

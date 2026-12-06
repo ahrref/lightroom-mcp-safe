@@ -11,7 +11,7 @@ import { errorResult, okResult, scrubMessage, scrubSecret } from "./sanitize.js"
 import { ALL_TOOLS, BATCHABLE, TOOLS_BY_NAME } from "./tools/index.js";
 import type { ToolDef } from "./tools/types.js";
 
-export const SERVER_VERSION = "1.0.6";
+export const SERVER_VERSION = "1.0.9";
 
 type Args = Record<string, unknown>;
 type ToolResult = { content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }>; isError?: boolean };
@@ -81,7 +81,8 @@ export function createServer(deps: AppDeps): McpServer {
   function timeoutFor(def: ToolDef): number {
     const base = def.timeoutMs ?? (def.level === "read" ? 30_000 : 60_000);
     const cfg = readConfig(home);
-    if ((def.level === "danger" && cfg.approvalForDanger) || (def.level === "write" && cfg.approvalForWrites)) return cfg.approvalTimeoutMs + base;
+    const dangerAsks = def.op === "organize.import" ? cfg.approvalForDanger && cfg.approvalForImport : cfg.approvalForDanger;
+    if ((def.level === "danger" && dangerAsks) || (def.level === "write" && cfg.approvalForWrites)) return cfg.approvalTimeoutMs + base;
     return base;
   }
 
@@ -184,7 +185,7 @@ export function createServer(deps: AppDeps): McpServer {
     "folder_grant",
     {
       title: "Ask for access to a folder",
-      description: "Ask the user to allow importing from or exporting to a folder on this computer. Lightroom shows the exact folder in a dialog and nothing is granted until the user clicks Approve. Drive roots, the home folder itself, hidden folders, system and application-data folders are refused. The grant is saved until revoked with folder_revoke. [DANGER: requires Approve in a Lightroom dialog]",
+      description: "Ask the user to allow importing from or exporting to a folder on this computer. Lightroom shows the exact folder in a dialog and nothing is granted until the user clicks Approve (unless the owner switched this approval off in setup). Drive roots, the home folder itself, hidden folders, system and application-data folders are refused. The grant is saved until revoked with folder_revoke. [DANGER: requires Approve in a Lightroom dialog]",
       inputSchema: {
         path: z.string().min(1).max(1024).describe("Absolute folder path, e.g. D:\\Photos\\Wedding"),
         purposes: Purposes,
@@ -269,6 +270,8 @@ export function createServer(deps: AppDeps): McpServer {
           allowedFolders: { media: cfg.roots.media.length, output: cfg.roots.output.length },
           approvalForWrites: cfg.approvalForWrites,
           approvalForDanger: cfg.approvalForDanger,
+          approvalForImport: cfg.approvalForImport,
+          approvalForGrants: cfg.approvalForGrants,
           bulkApprovalThreshold: cfg.bulkApprovalThreshold,
         }, "read");
       }),

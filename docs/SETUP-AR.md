@@ -6,7 +6,7 @@
 - Claude Desktop.
 
 ## الخطوات
-1. نزّل ملف `lightroom-mcp-safe-v1.0.6.zip` من صفحة Releases في المستودع، وفك ضغطه في أي مكان (مثل مجلد التنزيلات).
+1. نزّل ملف `lightroom-mcp-safe-v1.0.9.zip` من صفحة Releases في المستودع، وفك ضغطه في أي مكان (مثل مجلد التنزيلات).
 2. افتح PowerShell داخل المجلد الذي فككت الضغط فيه، وشغّل:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\install.ps1 -Media "D:\Photos" -Output "D:\Exports"
@@ -37,6 +37,8 @@
 ## إعدادات اختيارية
 تُشغَّل من داخل `Documents\Lightroom MCP Safe`:
 - طلب موافقة على كل كتابة: `node app\setup.js --approve-writes`
+- إلغاء نافذة الموافقة للاستيراد: `node app\setup.js --no-import-approval` (وإعادتها: `--import-approval`)
+- إلغاء نافذة الموافقة لمنح المجلدات: `node app\setup.js --no-grant-approval` (وإعادتها: `--grant-approval`). تبقى مجلدات النظام والمجلدات المخفية وجذور الأقراص مرفوضة.
 - تغيير حد الموافقة الجماعية: `node app\setup.js --bulk-threshold 20`
 - إلغاء مجلد: `node app\setup.js --revoke "D:\Exports"`
 - تجديد مفتاح الاقتران: `node app\setup.js --rotate-key`، ثم أعد تشغيل Claude وLightroom.
