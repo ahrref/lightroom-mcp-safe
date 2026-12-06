@@ -71,7 +71,9 @@ local encodeValue
 
 local function encodeNumber(n)
   if n ~= n or n == math.huge or n == -math.huge then return "null" end
-  if n == math.floor(n) and math.abs(n) < 1e15 then return string.format("%d", n) end
+  -- "%.0f", not "%d": on Windows Lightroom's Lua formats %d through a 32-bit C long, which overflows for
+  -- millisecond timestamps (about 1.8e12) and sent wrong times to the server.
+  if n == math.floor(n) and math.abs(n) < 1e15 then return string.format("%.0f", n) end
   return string.format("%.10g", n)
 end
 

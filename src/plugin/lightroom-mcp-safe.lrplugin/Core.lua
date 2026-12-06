@@ -21,7 +21,7 @@ local LrPrefs = import "LrPrefs"
 local Json = require "Json"
 
 local Core = {
-  VERSION = "1.0.2",
+  VERSION = "1.0.5",
   ops = {},
   accept = false,
   pending = 0,

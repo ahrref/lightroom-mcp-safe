@@ -35,6 +35,9 @@ fails(function() Json.decode('{"a":1} trailing') end, "trailing", "json trailing
 fails(function() Json.decode(string.rep("[", 100) .. string.rep("]", 100)) end, "deep", "json depth limit")
 fails(function() Json.decode('{"a":"x', nil) end, "unterminated", "json unterminated")
 
+check(Json.encode(1796591667089) == "1796591667089" and Json.encode(-3000000000) == "-3000000000" and Json.encode(0) == "0", "large integers encoded exactly")
+check(Json.encode(1.5) == "1.5", "fractions kept")
+
 -- HMAC vectors match Node (RFC 4231 case 2)
 check(Crypto.hmac("Jefe", "what do ya want for nothing?") == "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843", "hmac rfc4231")
 check(Crypto.equal("abcd", "abcd") and not Crypto.equal("abcd", "abce") and not Crypto.equal("ab", "abcd"), "equal")

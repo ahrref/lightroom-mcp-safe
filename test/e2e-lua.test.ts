@@ -110,6 +110,10 @@ d("end to end with the real Lua plugin", () => {
     expect(list.map((p) => p.id)).toEqual(["UUID-0002-AAAA", "UUID-0005-AAAA", "UUID-0001-AAAA"]);
     expect(found.text).toContain("untrusted content");
 
+    const info = await call("photo_info", { photo: "UUID-0001-AAAA" });
+    expect(info.json.data).toMatchObject({ fileName: "IMG_0001.CR3", type: "RAW", camera: "Canon EOS R5", width: 6000, develop: { Exposure2012: 0 } });
+    expect((await call("develop_get", { photo: "UUID-0001-AAAA" })).json.data).toMatchObject({ raw: true });
+
     const byKw = await call("photos_search", { keyword: "wedding", fileType: "raw" });
     expect((byKw.json.data as { total: number }).total).toBe(2);
 

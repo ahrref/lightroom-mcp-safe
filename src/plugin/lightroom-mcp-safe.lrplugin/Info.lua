@@ -23,5 +23,5 @@ return {
     { title = "Stop accepting AI requests (kill switch)", file = "MenuStop.lua" },
     { title = "AI bridge status...", file = "MenuStatus.lua" },
   },
-  VERSION = { major = 1, minor = 0, revision = 2, build = 0 },
+  VERSION = { major = 1, minor = 0, revision = 5, build = 0 },
 }

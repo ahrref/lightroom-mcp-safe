@@ -69,6 +69,21 @@ describe("plugin static security rules", () => {
       }
     }
   });
+  it("never formats numbers with %d/%i (32-bit C long on Windows Lightroom)", () => {
+    for (const f of files) {
+      const code = f.source.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+      for (const m of code.matchAll(/(?:string\.format|:format)\s*\(\s*("[^"]*"|'[^']*')/g)) expect(m[1], f.name).not.toMatch(/%[-+ 0-9]*[di]/);
+    }
+  });
+  it("calls Lightroom object methods with colon syntax, never pcall(obj.method, obj)", () => {
+    for (const f of files) expect(f.source, f.name).not.toMatch(/pcall\(\s*(\w+)\.\w+\s*,\s*\1\b/);
+  });
+  it("wraps Lightroom calls in LrTasks.pcall (plain pcall cannot yield in Lightroom's Lua 5.1)", () => {
+    for (const f of files.filter((x) => /^(Ops|Bridge)/.test(x.name))) {
+      const code = f.source.replace(/--\[\[[\s\S]*?\]\]/g, "").replace(/--[^\n]*/g, "");
+      expect(code, f.name).not.toMatch(/(?<![.\w])pcall\(function/);
+    }
+  });
   it("requires only its own modules", () => {
     const own = new Set(files.map((f) => f.name.replace(/\.lua$/, "")));
     for (const f of files) for (const m of f.source.matchAll(/require\s*\(?\s*["']([^"']+)["']/g)) expect(own.has(m[1]!), `${f.name} requires ${m[1]}`).toBe(true);

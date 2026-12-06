@@ -138,7 +138,7 @@ M.LOCAL = { local_Exposure = true, local_Contrast = true, local_Highlights = tru
 local RAW_TYPES = { RAW = true, DNG = true }
 
 local function isRaw(photo)
-  local ok, t = pcall(photo.getRawMetadata, photo, "fileFormat")
+  local ok, t = LrTasks.pcall(function() return photo:getRawMetadata("fileFormat") end)
   return ok and RAW_TYPES[tostring(t or ""):upper()] == true
 end
 
@@ -338,7 +338,7 @@ reg("develop.auto", "write", function(args)
   if before and #before > 0 and #before <= 500 then
     local rest = {}
     for i = 2, #before do rest[#rest + 1] = before[i] end
-    pcall(function() cat:setSelectedPhotos(before[1], rest) end)
+    LrTasks.pcall(function() cat:setSelectedPhotos(before[1], rest) end)
   end
   return { changed = done, tone = tone, whiteBalance = wb }
 end)

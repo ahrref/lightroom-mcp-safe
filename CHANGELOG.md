@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5 - 2026-12-07
+- First successful real connection with Lightroom Classic 16.0 on Windows (lr_status ready, catalog_info, develop_get and photo_preview verified on a real catalog).
+- Fix (found in that test): photo_info returned empty fields and raw files were reported as non-raw. Lightroom catalog calls yield, and plain `pcall` cannot yield in Lua 5.1; such calls now go through `LrTasks.pcall` and use colon syntax. Tests forbid plain `pcall(function` in operation code and `pcall(obj.method, obj)`.
+
+## 1.0.3 - 2026-12-07
+- Fix (found in the real test on Windows): the plugin's JSON encoder used `%d`, which Lightroom's Lua on Windows formats through a 32-bit C long, so millisecond timestamps overflowed and every poll looked stale. Integers are now written with `%.0f`. A test forbids `%d`/`%i` in the plugin and checks large integers.
+
 ## 1.0.2 - 2026-12-06
 - Fix (found in the real test on Windows): the server refused the plugin's signatures. The HMAC key is now the 64-character hex pairing code as text on both sides (same 256-bit strength), so Lightroom's native HMAC, which takes a text key, matches. The native self-test now uses a key shaped like the real one.
 - Clock difference handling: after a valid signature, a stale timestamp gets the server's time back so the plugin corrects its clock (e.g. Lightroom reporting local time); it no longer counts towards the lockout. Wrong keys still get nothing.

@@ -43,13 +43,13 @@ local function post(port, route, payload, timeout)
 end
 
 local function lrVersion()
-  local ok, v = pcall(function() return LrApplication.versionString() end)
+  local ok, v = LrTasks.pcall(function() return LrApplication.versionString() end)
   return ok and tostring(v):sub(1, 60) or "unknown"
 end
 
 local function state()
   local s = { autoRun = Core.accepting(), pending = Core.pending }
-  pcall(function()
+  LrTasks.pcall(function()
     s.module = LrApplicationView.getCurrentModuleName()
     local cat = LrApplication.activeCatalog()
     s.catalog = Core.baseName(cat:getPath())

@@ -6,7 +6,7 @@
 - Claude Desktop.
 
 ## الخطوات
-1. نزّل ملف `lightroom-mcp-safe-v1.0.2.zip` من صفحة Releases في المستودع، وفك ضغطه في أي مكان (مثل مجلد التنزيلات).
+1. نزّل ملف `lightroom-mcp-safe-v1.0.5.zip` من صفحة Releases في المستودع، وفك ضغطه في أي مكان (مثل مجلد التنزيلات).
 2. افتح PowerShell داخل المجلد الذي فككت الضغط فيه، وشغّل:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\install.ps1 -Media "D:\Photos" -Output "D:\Exports"

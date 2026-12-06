@@ -265,14 +265,14 @@ local DEV_SUMMARY = { "ProcessVersion", "CameraProfile", "WhiteBalance", "Temper
 
 reg("photo.info", "read", function(args)
   local p = Core.photo(args)
-  local function fmt(k) local ok, v = pcall(p.getFormattedMetadata, p, k) return ok and v ~= "" and v or nil end
-  local function raw(k) local ok, v = pcall(p.getRawMetadata, p, k) return ok and v or nil end
+  local function fmt(k) local ok, v = LrTasks.pcall(function() return p:getFormattedMetadata(k) end) return ok and v ~= "" and v or nil end
+  local function raw(k) local ok, v = LrTasks.pcall(function() return p:getRawMetadata(k) end) return ok and v or nil end
   local kws = Json.array()
   for _, k in ipairs(raw("keywords") or {}) do kws[#kws + 1] = k:getName() end
   local cols = Json.array()
   for _, c in ipairs(p:getContainedCollections() or {}) do cols[#cols + 1] = { id = c.localIdentifier, name = c:getName() } end
   local dev = {}
-  local okDev, settings = pcall(p.getDevelopSettings, p)
+  local okDev, settings = LrTasks.pcall(function() return p:getDevelopSettings() end)
   if okDev and type(settings) == "table" then
     for _, k in ipairs(DEV_SUMMARY) do if settings[k] ~= nil then dev[k] = settings[k] end end
   end
