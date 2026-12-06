@@ -20,7 +20,7 @@ end
 do
   if okImport and type(LrDigest) == "table" and LrDigest.HMAC and LrDigest.HMAC.init then
     -- Self-test with a key shaped like the real one (64 hex characters) and a message with non-ASCII escapes.
-    local key = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    local key = string.rep("0123456789abcdef", 4) -- a dummy test key, not a secret
     local msg = 'poll\n{"a":"\\u0645","n":12345}'
     local ok, got = pcall(nativeHmac, key, msg)
     if ok and got == Sha.hmacHex(key, msg) then Crypto.native = true end
