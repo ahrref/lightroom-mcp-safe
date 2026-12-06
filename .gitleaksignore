@@ -1,0 +1,2 @@
+# Known false positive: a dummy native-HMAC self-test key (0123456789abcdef repeated) in commit 7eff30b, replaced in the next commit.
+7eff30bca45b0472ae52a5aae6936d42ecb3973f:src/plugin/lightroom-mcp-safe.lrplugin/Crypto.lua:generic-api-key:23
