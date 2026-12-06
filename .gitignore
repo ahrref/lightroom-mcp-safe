@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+build/
+dist/
+coverage/
+
+# Logs and temp files
+*.log
+*.tmp
+npm-debug.log*
+
+# Never commit local secrets or runtime files
+.env
+.env.*
+secret.key
+pairing.txt
+config.json.local
+audit.log*
+previews/
+*.pem
+*.key
+*.ccx
+
+# Editors and OS
+.vscode/
+.idea/
+.cursor/
+*.swp
+.DS_Store
+Thumbs.db
