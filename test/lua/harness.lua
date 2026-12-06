@@ -119,12 +119,15 @@ local mocks = {
   },
   LrTasks = { sleep = function() end, pcall = pcall, startAsyncTask = function() end },
   LrDate = {
-    currentTime = function() return os.time() - 978307200 end,
+    -- SKEW_SECONDS simulates a Lightroom clock that is off (for example local time instead of UTC).
+    currentTime = function() return os.time() - 978307200 + (tonumber(os.getenv("SKEW_SECONDS")) or 0) end,
     timeToW3CDate = function(t) return os.date("!%Y-%m-%dT%H:%M:%S", t + 978307200) end,
     timeFromComponents = function(y, m, d) return os.time({ year = y, month = m, day = d, hour = 0 }) - 978307200 end,
   },
   LrPathUtils = {
-    getStandardFilePath = function() return appData end,
+    -- Like Lightroom: "appData" is Lightroom's own folder; the plugin must look in its parents.
+    getStandardFilePath = function(k) if k == "appData" then return appData .. "/Adobe/Lightroom" end return "/nonexistent-home" end,
+    parent = function(p) return p:match("^(.*)/[^/]+$") end,
     child = function(a, b) return a .. "/" .. b end,
     leafName = function(p) return p:match("([^/\\]+)$") end,
     extension = function(p) return p:match("%.([^./\\]+)$") end,

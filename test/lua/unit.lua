@@ -36,7 +36,7 @@ fails(function() Json.decode(string.rep("[", 100) .. string.rep("]", 100)) end, 
 fails(function() Json.decode('{"a":"x', nil) end, "unterminated", "json unterminated")
 
 -- HMAC vectors match Node (RFC 4231 case 2)
-check(Crypto.hmac("4a656665", "what do ya want for nothing?") == "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843", "hmac rfc4231")
+check(Crypto.hmac("Jefe", "what do ya want for nothing?") == "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843", "hmac rfc4231")
 check(Crypto.equal("abcd", "abcd") and not Crypto.equal("abcd", "abce") and not Crypto.equal("ab", "abcd"), "equal")
 
 -- Answers from the server must be signed with the key and bound to the poll nonce

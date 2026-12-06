@@ -8,7 +8,8 @@ export const PROTOCOL_VERSION = 1;
  *
  * Lightroom plugins cannot accept WebSockets, so the plugin polls the server over HTTP on 127.0.0.1.
  * Every message in both directions is an envelope {"body": "<json text>", "sig": "<hex>"} where
- *   sig = HMAC-SHA256(secret, kind + "\n" + body)
+ *   sig = HMAC-SHA256(key = the 64-character hex pairing code as ASCII text, kind + "\n" + body)
+ * (The key is the hex text itself, not its bytes, so Lightroom's native HMAC, which takes a text key, gives the same result.)
  * and kind is "poll" (plugin → server), "srv" (server → plugin answer to a poll) or "res" (plugin → server result).
  * The body text is pure ASCII (non-ASCII escaped as \uXXXX on both sides) so both sides hash identical bytes.
  * Polls carry a fresh nonce and a timestamp; the server's answer echoes that nonce, so neither side can be fed a
@@ -17,7 +18,7 @@ export const PROTOCOL_VERSION = 1;
 export type SigKind = "poll" | "srv" | "res";
 
 export function sign(secret: string, kind: SigKind, body: string): string {
-  return createHmac("sha256", Buffer.from(secret, "hex")).update(`${kind}\n${body}`, "utf8").digest("hex");
+  return createHmac("sha256", Buffer.from(secret, "utf8")).update(`${kind}\n${body}`, "utf8").digest("hex");
 }
 
 export function newNonce(): string {

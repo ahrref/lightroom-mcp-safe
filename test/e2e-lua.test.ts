@@ -33,7 +33,7 @@ type State = {
   photos: Array<{ id: string; rating: number | null; pick: number; label: string; title?: string; dev: Record<string, unknown>; snapshots: string[]; kw: string }>;
 };
 
-async function boot(opts: { approve?: boolean; accept?: boolean; native?: boolean; secretOverride?: string; bulk?: number } = {}) {
+async function boot(opts: { approve?: boolean; accept?: boolean; native?: boolean; secretOverride?: string; bulk?: number; skew?: number } = {}) {
   writeConfig(home, ConfigSchema.parse({ roots: { media: [media], output: [output] }, approvalTimeoutMs: 10_000, bulkApprovalThreshold: opts.bulk ?? 50 }));
   bridge = new BridgeServer(home, () => undefined, 300);
   await bridge.start(0);
@@ -49,7 +49,7 @@ async function boot(opts: { approve?: boolean; accept?: boolean; native?: boolea
   client = new Client({ name: "e2e", version: "0" });
   await client.connect(b);
   child = spawn("lua5.1", [join(ROOT, "test/lua/harness.lua"), PLUGIN_DIR, String(bridge.port), pluginAppData, join(base, "stop"), join(base, "state.json"),
-    opts.approve === false ? "0" : "1", opts.native ? "1" : "0"], { env: { ...process.env, ACCEPT: opts.accept === false ? "0" : "1" }, stdio: ["ignore", "ignore", "pipe"] });
+    opts.approve === false ? "0" : "1", opts.native ? "1" : "0"], { env: { ...process.env, ACCEPT: opts.accept === false ? "0" : "1", SKEW_SECONDS: String(opts.skew ?? 0) }, stdio: ["ignore", "ignore", "pipe"] });
   child.stderr!.on("data", (x) => process.stderr.write(`[lua] ${x}`));
 }
 
@@ -225,6 +225,15 @@ d("end to end with the real Lua plugin", () => {
     expect(String((st.json.data as { problem: string }).problem)).toMatch(/not connected/);
     const s = await finish();
     expect(s.lastError).toMatch(/refused the pairing key|locked|answer/i);
+  }, 30_000);
+
+  it("corrects a Lightroom clock that is hours off (local time instead of UTC) and still works", async () => {
+    await boot({ skew: 3 * 3600 });
+    await waitConnected();
+    expect((await call("catalog_info")).json.data).toMatchObject({ photos: 5 });
+    expect((await call("photo_set_rating", { photos: ["UUID-0004-AAAA"], rating: 3 })).isError).toBe(false);
+    const s = await finish();
+    expect(s.photos.find((p) => p.id === "UUID-0004-AAAA")!.rating).toBe(3);
   }, 30_000);
 
   it("uses Lightroom's native HMAC when it passes the self-test", async () => {

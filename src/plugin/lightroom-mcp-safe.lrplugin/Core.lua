@@ -21,7 +21,7 @@ local LrPrefs = import "LrPrefs"
 local Json = require "Json"
 
 local Core = {
-  VERSION = "1.0.0",
+  VERSION = "1.0.2",
   ops = {},
   accept = false,
   pending = 0,
@@ -55,9 +55,15 @@ end
 
 -- ---- time ------------------------------------------------------------------------
 
---- Unix epoch milliseconds (LrDate counts seconds since 2001-01-01).
-function Core.nowMs()
+Core.clockOffset = 0
+
+--- Unix epoch milliseconds (LrDate counts seconds since 2001-01-01), corrected by the offset the server reported.
+function Core.rawNowMs()
   return math.floor((LrDate.currentTime() + 978307200) * 1000)
+end
+
+function Core.nowMs()
+  return Core.rawNowMs() + Core.clockOffset
 end
 
 -- ---- errors ----------------------------------------------------------------------
@@ -78,26 +84,59 @@ end
 
 -- ---- secret and settings file ----------------------------------------------------------
 
+--- Candidate locations of the server's private folder "lr-mcp-safe". Lightroom's "appData" is Lightroom's own
+--- folder (for example %APPDATA%\Adobe\Lightroom), so its parents are checked too, then the per-OS default.
+function Core.homeCandidates()
+  local list, seen = {}, {}
+  local function add(dir)
+    if type(dir) == "string" and dir ~= "" and not seen[dir] then
+      seen[dir] = true
+      list[#list + 1] = LrPathUtils.child(dir, "lr-mcp-safe")
+    end
+  end
+  local okA, appData = pcall(LrPathUtils.getStandardFilePath, "appData")
+  if okA and appData then
+    local dir = appData
+    for _ = 1, 4 do
+      add(dir)
+      local parent = LrPathUtils.parent(dir)
+      if not parent or parent == dir then break end
+      dir = parent
+    end
+  end
+  local okH, home = pcall(LrPathUtils.getStandardFilePath, "home")
+  if okH and home then
+    if Core.isWindows then
+      add(LrPathUtils.child(LrPathUtils.child(home, "AppData"), "Roaming"))
+    else
+      add(LrPathUtils.child(LrPathUtils.child(home, "Library"), "Application Support"))
+    end
+  end
+  return list
+end
+
 function Core.homeDir()
-  local base = LrPathUtils.getStandardFilePath("appData")
-  return LrPathUtils.child(base, "lr-mcp-safe")
+  for _, dir in ipairs(Core.homeCandidates()) do
+    if LrFileUtils.exists(LrPathUtils.child(dir, "secret.key")) then return dir end
+  end
+  return nil
 end
 
 --- Reads the pairing key written by the server's setup into the private folder of the same user.
 function Core.loadSecret()
-  local path = LrPathUtils.child(Core.homeDir(), "secret.key")
-  if not LrFileUtils.exists(path) then
+  local home = Core.homeDir()
+  if not home then
     Core.secret = nil
     return false
   end
-  local raw = LrFileUtils.readFile(path) or ""
+  local raw = LrFileUtils.readFile(LrPathUtils.child(home, "secret.key")) or ""
   raw = raw:gsub("%s", "")
   if raw:match("^%x+$") and #raw == 64 then
     Core.secret = raw:lower()
   else
     Core.secret = nil
   end
-  local cfgPath = LrPathUtils.child(Core.homeDir(), "config.json")
+  local cfgPath = LrPathUtils.child(home, "config.json")
   if LrFileUtils.exists(cfgPath) then
     local ok, cfg = pcall(Json.decode, LrFileUtils.readFile(cfgPath) or "", 1024 * 1024)
     if ok and type(cfg) == "table" and type(cfg.port) == "number" and cfg.port >= 1024 and cfg.port <= 65525 then

@@ -19,15 +19,16 @@ end
 
 do
   if okImport and type(LrDigest) == "table" and LrDigest.HMAC and LrDigest.HMAC.init then
-    local key = Sha.fromHex(string.rep("0b", 20))
-    local ok, got = pcall(nativeHmac, key, "Hi There")
-    if ok and got == "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7" then Crypto.native = true end
+    -- Self-test with a key shaped like the real one (64 hex characters) and a message with non-ASCII escapes.
+    local key = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    local msg = 'poll\n{"a":"\\u0645","n":12345}'
+    local ok, got = pcall(nativeHmac, key, msg)
+    if ok and got == Sha.hmacHex(key, msg) then Crypto.native = true end
   end
 end
 
---- HMAC-SHA256(secretHex, msg) as lowercase hex.
-function Crypto.hmac(secretHex, msg)
-  local key = Sha.fromHex(secretHex)
+--- HMAC-SHA256 with the key given as text (the bridge uses the 64-character hex pairing code itself) as lowercase hex.
+function Crypto.hmac(key, msg)
   if Crypto.native then
     local ok, got = pcall(nativeHmac, key, msg)
     if ok and got then return got end

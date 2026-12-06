@@ -103,7 +103,15 @@ function Bridge.pollOnce(port)
   end
   if headers.status == 401 then
     Core.connectedPorts[port] = nil
-    Core.lastError = "The server refused the pairing key. Restart Claude after running the installer again."
+    local okR, why = pcall(Json.decode, body or "", 4096)
+    why = okR and type(why) == "table" and why or {}
+    if why.error == "stale" and type(why.now) == "number" then
+      -- The key was accepted; only the clocks differ. Adopt the server's clock and poll again at once.
+      Core.clockOffset = math.floor(why.now - Core.rawNowMs())
+      Core.lastError = "Clock corrected by " .. math.floor(Core.clockOffset / 1000) .. " s"
+      return "connected"
+    end
+    Core.lastError = "The server refused the pairing key (" .. tostring(why.error or "unauthorized") .. "). Restart Claude after running the installer again."
     Core.loadSecret()
     return "error"
   end

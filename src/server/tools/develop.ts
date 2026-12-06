@@ -87,6 +87,9 @@ function mapped(keys: Record<string, string>, extra?: (a: Args, s: Record<string
   };
 }
 
+/** A point curve as [input, output] pairs (plain arrays: tuple schemas are rejected by some MCP clients). */
+const CurvePoints = z.array(z.array(z.number().min(0).max(255)).length(2)).min(2).max(32);
+
 const colorShape = (min = -100, max = 100) => z.object(Object.fromEntries(COLORS.map((c) => [c.toLowerCase(), z.number().min(min).max(max).optional()]))).optional();
 
 export const DEVELOP_TOOLS: ToolDef[] = [
@@ -142,10 +145,7 @@ export const DEVELOP_TOOLS: ToolDef[] = [
       ...Apply,
       highlights: S100.optional(), lights: S100.optional(), darks: S100.optional(), shadows: S100.optional(),
       shadowSplit: z.number().min(10).max(70).optional(), midtoneSplit: z.number().min(20).max(80).optional(), highlightSplit: z.number().min(30).max(90).optional(),
-      rgb: z.array(z.tuple([z.number().min(0).max(255), z.number().min(0).max(255)])).min(2).max(32).optional(),
-      red: z.array(z.tuple([z.number().min(0).max(255), z.number().min(0).max(255)])).min(2).max(32).optional(),
-      green: z.array(z.tuple([z.number().min(0).max(255), z.number().min(0).max(255)])).min(2).max(32).optional(),
-      blue: z.array(z.tuple([z.number().min(0).max(255), z.number().min(0).max(255)])).min(2).max(32).optional(),
+      rgb: CurvePoints.optional(), red: CurvePoints.optional(), green: CurvePoints.optional(), blue: CurvePoints.optional(),
     },
     transform: mapped(
       { highlights: "ParametricHighlights", lights: "ParametricLights", darks: "ParametricDarks", shadows: "ParametricShadows",

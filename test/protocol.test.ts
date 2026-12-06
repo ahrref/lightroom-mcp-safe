@@ -5,8 +5,8 @@ import { asciiJson, open, seal, sign } from "../src/server/protocol.js";
 const secret = "ab".repeat(32);
 
 describe("protocol", () => {
-  it("signs kind + newline + body with HMAC-SHA256 over the binary key", () => {
-    const want = createHmac("sha256", Buffer.from(secret, "hex")).update("poll\n{}").digest("hex");
+  it("signs kind + newline + body with HMAC-SHA256 keyed by the hex pairing code as text", () => {
+    const want = createHmac("sha256", Buffer.from(secret, "utf8")).update("poll\n{}").digest("hex");
     expect(sign(secret, "poll", "{}")).toBe(want);
   });
   it("escapes all non-ASCII so both sides hash the same bytes", () => {

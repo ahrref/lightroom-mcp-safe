@@ -170,13 +170,11 @@ export class BridgeServer {
     return this.failedAuth.length >= MAX_FAILED_AUTH_PER_MINUTE;
   }
 
-  private refuse(res: ServerResponse, status: number, reason: string, countAsFailure: boolean): void {
-    if (countAsFailure) {
-      this.failedAuth.push(Date.now());
-      this.log(`request refused: ${reason}`);
-    }
-    res.writeHead(status, { "content-type": "text/plain", "cache-control": "no-store" });
-    res.end(status === 401 ? "unauthorized" : "refused");
+  private refuse(res: ServerResponse, status: number, reason: string, countAsFailure: boolean, extra: Record<string, unknown> = {}): void {
+    if (countAsFailure) this.failedAuth.push(Date.now());
+    if (status === 401 || status === 429) this.log(`request refused: ${reason}`);
+    res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
+    res.end(JSON.stringify({ error: status === 401 ? (extra.error ?? "unauthorized") : "refused", ...extra }));
   }
 
   private readBody(req: IncomingMessage, max: number): Promise<string | null> {
@@ -242,11 +240,14 @@ export class BridgeServer {
     try {
       parsed = open(secret, isPoll ? "poll" : "res", raw);
     } catch (e) {
-      return this.refuse(res, 401, String((e as Error).message), true);
+      return this.refuse(res, 401, String((e as Error).message), true, { error: "signature" });
     }
+    // From here the sender proved it holds the key. A clock difference is not an attack: tell the plugin our time
+    // (not secret) so it can correct its clock. Replays are still refused by the nonce cache.
     if (isPoll) {
       const poll = PollMsg.safeParse(parsed);
-      if (!poll.success || !this.freshNonce(poll.data.nonce, poll.data.ts)) return this.refuse(res, 401, "stale or malformed poll", true);
+      if (!poll.success) return this.refuse(res, 401, "malformed poll", true, { error: "malformed" });
+      if (!this.freshNonce(poll.data.nonce, poll.data.ts)) return this.refuse(res, 401, "stale or replayed poll", false, { error: "stale", now: Date.now() });
       const first = this.state === null;
       this.state = { ...poll.data.state, ts: Date.now(), pluginVersion: poll.data.pluginVersion, lrVersion: poll.data.lrVersion };
       if (first) this.log(`plugin connected (Lightroom ${poll.data.lrVersion}, plugin ${poll.data.pluginVersion})`);
@@ -255,7 +256,8 @@ export class BridgeServer {
       return;
     }
     const result = ResultMsg.safeParse(parsed);
-    if (!result.success || !this.freshNonce(result.data.nonce, result.data.ts)) return this.refuse(res, 401, "stale or malformed result", true);
+    if (!result.success) return this.refuse(res, 401, "malformed result", true, { error: "malformed" });
+    if (!this.freshNonce(result.data.nonce, result.data.ts)) return this.refuse(res, 401, "stale or replayed result", false, { error: "stale", now: Date.now() });
     const o = this.inFlight.get(result.data.id);
     res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
     res.end(JSON.stringify({ ok: true }));

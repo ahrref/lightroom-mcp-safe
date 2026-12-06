@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { BOOLEAN_SETTINGS, CURVE_SETTINGS, LOCAL_KEYS, NUMERIC_SETTINGS, STRING_SETTINGS } from "../src/server/tools/develop.js";
 import { ALL_TOOLS } from "../src/server/tools/index.js";
 import { luaFiles, PLUGIN_DIR, pluginOps } from "./helpers.js";
@@ -22,6 +23,18 @@ describe("server tools and plugin operations agree", () => {
     const names = ALL_TOOLS.map((t) => t.name);
     expect(new Set(names).size).toBe(names.length);
     expect(names.length).toBeGreaterThanOrEqual(45);
+  });
+  it("every input schema is accepted by MCP clients (no tuple-style items arrays)", () => {
+    const walk = (node: unknown, where: string): void => {
+      if (Array.isArray(node)) return node.forEach((n, i) => walk(n, `${where}[${i}]`));
+      if (!node || typeof node !== "object") return;
+      for (const [k, v] of Object.entries(node)) {
+        if (k === "items") expect(Array.isArray(v), `${where}.items must be an object`).toBe(false);
+        if (k === "prefixItems") throw new Error(`${where} uses prefixItems`);
+        walk(v, `${where}.${k}`);
+      }
+    };
+    for (const t of ALL_TOOLS) walk(z.toJSONSchema(z.object(t.input), { io: "input" }), t.name);
   });
   it("the develop allowlist is identical in the server and the plugin", () => {
     const src = readFileSync(join(PLUGIN_DIR, "OpsDevelop.lua"), "utf8");

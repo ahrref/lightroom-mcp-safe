@@ -75,6 +75,23 @@ describe("bridge HTTP endpoint", () => {
     expect((await post("/lrms/v1/poll", JSON.stringify(seal(secret, "poll", pollMsg({ ts: Date.now() - 10 * 60_000 }))))).status).toBe(401);
   });
 
+  it("tells a correctly signed but clock-skewed plugin the server time, without counting it as a failure", async () => {
+    const secret = readSecret(home);
+    for (let i = 0; i < 6; i++) {
+      const r = await post("/lrms/v1/poll", JSON.stringify(seal(secret, "poll", pollMsg({ ts: Date.now() - 3 * 3600_000 }))));
+      expect(r.status).toBe(401);
+      const body = JSON.parse(r.body) as { error: string; now: number };
+      expect(body.error).toBe("stale");
+      expect(Math.abs(body.now - Date.now())).toBeLessThan(5000);
+    }
+    expect((await post("/lrms/v1/poll", JSON.stringify(seal(secret, "poll", pollMsg())))).status).toBe(200);
+  });
+
+  it("a wrong key gets no server time", async () => {
+    const r = await post("/lrms/v1/poll", JSON.stringify(seal("ab".repeat(32), "poll", pollMsg())));
+    expect(JSON.parse(r.body)).toEqual({ error: "signature" });
+  });
+
   it("locks out after repeated failures, even for the right key", async () => {
     const secret = readSecret(home);
     for (let i = 0; i < 5; i++) await post("/lrms/v1/poll", JSON.stringify(seal("ab".repeat(32), "poll", pollMsg())));

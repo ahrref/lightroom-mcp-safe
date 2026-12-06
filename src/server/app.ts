@@ -11,7 +11,7 @@ import { errorResult, okResult, scrubMessage, scrubSecret } from "./sanitize.js"
 import { ALL_TOOLS, BATCHABLE, TOOLS_BY_NAME } from "./tools/index.js";
 import type { ToolDef } from "./tools/types.js";
 
-export const SERVER_VERSION = "1.0.0";
+export const SERVER_VERSION = "1.0.2";
 
 type Args = Record<string, unknown>;
 type ToolResult = { content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }>; isError?: boolean };
