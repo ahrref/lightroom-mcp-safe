@@ -36,6 +36,8 @@ export const ConfigSchema = z.object({
   approvalForImport: z.boolean().default(true),
   /** When false, folder_grant runs without Approve. Drive roots, the home folder, hidden, system and application-data folders are still refused. Opt-in via setup --no-grant-approval. */
   approvalForGrants: z.boolean().default(true),
+  /** When false, photos_remove_from_catalog runs without Approve (files on disk are never deleted; at most 500 photos per call). Opt-in via setup --no-remove-approval. */
+  approvalForRemove: z.boolean().default(true),
   approvalTimeoutMs: z.number().int().min(10_000).max(900_000).default(170_000),
   auditRetentionDays: z.number().int().min(1).max(3650).default(30),
   /** Longest edge of preview images sent to the AI client. */

@@ -21,7 +21,7 @@ local LrPrefs = import "LrPrefs"
 local Json = require "Json"
 
 local Core = {
-  VERSION = "1.0.9",
+  VERSION = "1.0.10",
   ops = {},
   accept = false,
   pending = 0,
@@ -36,6 +36,7 @@ local Core = {
     approvalForDanger = true,
     approvalForImport = true,
     approvalForGrants = true,
+    approvalForRemove = true,
     bulkApprovalThreshold = 50,
     previewMaxPx = 1024,
     roots = { media = {}, output = {} },
@@ -156,6 +157,7 @@ function Core.setConfig(cfg)
   if type(cfg.approvalForDanger) == "boolean" then c.approvalForDanger = cfg.approvalForDanger end
   if type(cfg.approvalForImport) == "boolean" then c.approvalForImport = cfg.approvalForImport end
   if type(cfg.approvalForGrants) == "boolean" then c.approvalForGrants = cfg.approvalForGrants end
+  if type(cfg.approvalForRemove) == "boolean" then c.approvalForRemove = cfg.approvalForRemove end
   if type(cfg.bulkApprovalThreshold) == "number" and cfg.bulkApprovalThreshold >= 1 then c.bulkApprovalThreshold = cfg.bulkApprovalThreshold end
   if type(cfg.previewMaxPx) == "number" and cfg.previewMaxPx >= 128 and cfg.previewMaxPx <= 2048 then c.previewMaxPx = cfg.previewMaxPx end
   if type(cfg.roots) == "table" then
@@ -332,6 +334,8 @@ function Core.run(req)
     needs = Core.config.approvalForGrants
   elseif req.op == "organize.import" then
     needs = Core.config.approvalForDanger and Core.config.approvalForImport
+  elseif req.op == "organize.removeFromCatalog" then
+    needs = Core.config.approvalForDanger and Core.config.approvalForRemove
   else
     needs = (entry.level == "danger" and Core.config.approvalForDanger)
       or (entry.level == "write" and Core.config.approvalForWrites)

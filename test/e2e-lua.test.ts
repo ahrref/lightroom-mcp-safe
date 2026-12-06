@@ -218,6 +218,19 @@ d("end to end with the real Lua plugin", () => {
     expect(grant.json.data).toMatchObject({ added: ["output"] });
     const reset = await call("develop_reset", { photos: ["UUID-0001-AAAA"] });
     expect(reset.text).toMatch(/DENIED/);
+    const rem = await call("photos_remove_from_catalog", { photos: ["UUID-0001-AAAA"] });
+    expect(rem.text).toMatch(/DENIED/);
+    const s = await finish();
+    expect(s.confirms).toBe(2);
+  }, 60_000);
+
+  it("with remove approval switched off, removing from the catalog runs without a dialog and reset still asks", async () => {
+    await boot({ approve: false, cfg: { approvalForRemove: false } });
+    await waitConnected();
+    const rem = await call("photos_remove_from_catalog", { photos: ["UUID-0001-AAAA"] });
+    expect(rem.isError).toBe(false);
+    const reset = await call("develop_reset", { photos: ["UUID-0002-BBBB"] });
+    expect(reset.text).toMatch(/DENIED/);
     const s = await finish();
     expect(s.confirms).toBe(1);
   }, 60_000);

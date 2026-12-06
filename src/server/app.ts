@@ -11,7 +11,7 @@ import { errorResult, okResult, scrubMessage, scrubSecret } from "./sanitize.js"
 import { ALL_TOOLS, BATCHABLE, TOOLS_BY_NAME } from "./tools/index.js";
 import type { ToolDef } from "./tools/types.js";
 
-export const SERVER_VERSION = "1.0.9";
+export const SERVER_VERSION = "1.0.10";
 
 type Args = Record<string, unknown>;
 type ToolResult = { content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }>; isError?: boolean };
@@ -81,7 +81,10 @@ export function createServer(deps: AppDeps): McpServer {
   function timeoutFor(def: ToolDef): number {
     const base = def.timeoutMs ?? (def.level === "read" ? 30_000 : 60_000);
     const cfg = readConfig(home);
-    const dangerAsks = def.op === "organize.import" ? cfg.approvalForDanger && cfg.approvalForImport : cfg.approvalForDanger;
+    const dangerAsks =
+      def.op === "organize.import" ? cfg.approvalForDanger && cfg.approvalForImport
+      : def.op === "organize.removeFromCatalog" ? cfg.approvalForDanger && cfg.approvalForRemove
+      : cfg.approvalForDanger;
     if ((def.level === "danger" && dangerAsks) || (def.level === "write" && cfg.approvalForWrites)) return cfg.approvalTimeoutMs + base;
     return base;
   }
@@ -272,6 +275,7 @@ export function createServer(deps: AppDeps): McpServer {
           approvalForDanger: cfg.approvalForDanger,
           approvalForImport: cfg.approvalForImport,
           approvalForGrants: cfg.approvalForGrants,
+          approvalForRemove: cfg.approvalForRemove,
           bulkApprovalThreshold: cfg.bulkApprovalThreshold,
         }, "read");
       }),

@@ -38,6 +38,7 @@
 تُشغَّل من داخل `Documents\Lightroom MCP Safe`:
 - طلب موافقة على كل كتابة: `node app\setup.js --approve-writes`
 - إلغاء نافذة الموافقة للاستيراد: `node app\setup.js --no-import-approval` (وإعادتها: `--import-approval`)
+- إلغاء نافذة الموافقة لإزالة الصور من الكتالوج: `node app\setup.js --no-remove-approval` (وإعادتها: `--remove-approval`). الملفات على القرص لا تُحذف أبدًا.
 - إلغاء نافذة الموافقة لمنح المجلدات: `node app\setup.js --no-grant-approval` (وإعادتها: `--grant-approval`). تبقى مجلدات النظام والمجلدات المخفية وجذور الأقراص مرفوضة.
 - تغيير حد الموافقة الجماعية: `node app\setup.js --bulk-threshold 20`
 - إلغاء مجلد: `node app\setup.js --revoke "D:\Exports"`

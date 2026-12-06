@@ -276,6 +276,7 @@ export class BridgeServer {
       approvalForDanger: cfg.approvalForDanger,
       approvalForImport: cfg.approvalForImport,
       approvalForGrants: cfg.approvalForGrants,
+      approvalForRemove: cfg.approvalForRemove,
       previewMaxPx: cfg.previewMaxPx,
       bulkApprovalThreshold: cfg.bulkApprovalThreshold,
       roots: { media: rootsFor(cfg, "media"), output: rootsFor(cfg, "output") },

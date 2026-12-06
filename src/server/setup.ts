@@ -3,7 +3,7 @@
  *   node build/setup.js [--media DIR] [--output DIR] [--approve-writes] [--port N] [--rotate-key]
  *                       [--bulk-threshold N] [--print-config] [--revoke DIR] [--no-defaults]
  *                       [--no-danger-approval | --danger-approval]
- *                       [--no-import-approval | --import-approval] [--no-grant-approval | --grant-approval]
+ *                       [--no-import-approval | --import-approval] [--no-grant-approval | --grant-approval] [--no-remove-approval | --remove-approval]
  */
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -76,6 +76,14 @@ if (flag("grant-approval")) {
   cfg.approvalForGrants = true;
   changed = true;
 }
+if (flag("no-remove-approval")) {
+  cfg.approvalForRemove = false;
+  changed = true;
+}
+if (flag("remove-approval")) {
+  cfg.approvalForRemove = true;
+  changed = true;
+}
 if (flag("approve-writes")) {
   cfg.approvalForWrites = true;
   changed = true;
@@ -109,6 +117,7 @@ for (const [k, v] of Object.entries(cfg.roots)) out.push(`  ${k.padEnd(8)} ${v.l
 out.push(`Approval for every write: ${cfg.approvalForWrites ? "on" : "off"}`);
 out.push(`Approval for dangerous operations: ${cfg.approvalForDanger ? "on" : "OFF (import, remove, reset run without Approve)"}`);
 out.push(`Approval for imports: ${cfg.approvalForDanger && cfg.approvalForImport ? "on" : "OFF (photos are added from allowed folders without Approve)"}`);
+out.push(`Approval for removing photos from the catalog: ${cfg.approvalForDanger && cfg.approvalForRemove ? "on" : "OFF (photos leave the catalog without Approve; files on disk stay)"}`);
 out.push(`Approval for folder grants: ${cfg.approvalForGrants ? "on" : "OFF (the AI can allow folders itself; system, hidden and whole-drive folders are still refused)"}`);
 out.push(`Approval for writes on more than ${cfg.bulkApprovalThreshold} photos: on`);
 out.push(`Pairing: the Lightroom plugin reads the key from the private folder automatically (same Windows user). Nothing to paste.`);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.10 - 2026-12-07
+- New opt-in switch `setup --no-remove-approval`: photos_remove_from_catalog runs without the Approve dialog (files on disk are never deleted, at most 500 photos per call). Defaults to asking; undo with `--remove-approval`. Resetting edits and deleting masks still ask.
+- Status (lr_status, the plugin status window and setup output) shows the switch.
+
 ## 1.0.9 - 2026-12-07
 - New opt-in switches for owners who do not want to click Approve for routine work: `setup --no-import-approval` (photos_import runs without the dialog; still limited to allowed media folders) and `setup --no-grant-approval` (folder_grant runs without the dialog; drive roots, the home folder, hidden, system and application-data folders are still refused). Both default to asking. Removing photos from the catalog, resetting edits and deleting masks keep their own approval. Undo with `--import-approval` / `--grant-approval`.
 - Status (lr_status, the plugin status window and setup output) shows both switches.
