@@ -141,26 +141,56 @@ function Bridge.pollOnce(port)
   return "connected"
 end
 
-local function loop(port)
+-- Polling strategy (kept light so Lightroom stays responsive):
+--   * one discovery task tries the ports one after another, slowly (DISCOVERY_PAUSE between sweeps);
+--     on Windows a connection to a closed loopback port takes about 2 s to be refused, so nothing runs in parallel;
+--   * only a port where a server answered gets its own long-polling task; that task ends as soon as the
+--     server goes away, and discovery finds it again later.
+Bridge.DISCOVERY_PAUSE = 15
+local active = {}
+
+local function serve(port)
+  local failures = 0
   while Core.running do
     local ok, outcome = LrTasks.pcall(Bridge.pollOnce, port)
     if not ok then
       Core.busy = false
+      failures = failures + 1
       LrTasks.sleep(2)
-    elseif outcome == "refused" then
-      LrTasks.sleep(4)
-    elseif outcome == "error" then
-      LrTasks.sleep(10)
+    elseif outcome == "connected" then
+      failures = 0
+    else
+      failures = failures + 1
+      LrTasks.sleep(outcome == "error" and 10 or 2)
+    end
+    if failures >= 3 then break end
+  end
+  active[port] = nil
+end
+
+--- One sweep over the ports that have no task yet; starts a task for each port that answers.
+function Bridge.discover()
+  for i = 0, Bridge.PORT_COUNT - 1 do
+    if not Core.running then return end
+    local port = Core.basePort + i
+    if not active[port] then
+      local ok, outcome = LrTasks.pcall(Bridge.pollOnce, port)
+      if ok and outcome == "connected" then
+        active[port] = true
+        LrTasks.startAsyncTask(function() serve(port) end, "lr-mcp-safe poll " .. port)
+      end
     end
   end
 end
 
 function Bridge.start()
   Core.loadSecret()
-  for i = 0, Bridge.PORT_COUNT - 1 do
-    local port = Core.basePort + i
-    LrTasks.startAsyncTask(function() loop(port) end, "lr-mcp-safe poll " .. port)
-  end
+  LrTasks.startAsyncTask(function()
+    while Core.running do
+      LrTasks.pcall(Bridge.discover)
+      LrTasks.sleep(Bridge.DISCOVERY_PAUSE)
+    end
+  end, "lr-mcp-safe discovery")
 end
 
 --- Number of servers seen in the last 30 seconds.

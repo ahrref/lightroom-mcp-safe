@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.6 - 2026-12-07
+- Lighter polling: instead of 10 parallel tasks polling all ports every few seconds (on Windows each refused loopback connection takes about 2 s), one discovery task tries the ports one after another every 15 s, and only a port with a live server gets its own long-polling task, which ends when the server goes away.
+
 ## 1.0.5 - 2026-12-07
 - First successful real connection with Lightroom Classic 16.0 on Windows (lr_status ready, catalog_info, develop_get and photo_preview verified on a real catalog).
 - Fix (found in that test): photo_info returned empty fields and raw files were reported as non-raw. Lightroom catalog calls yield, and plain `pcall` cannot yield in Lua 5.1; such calls now go through `LrTasks.pcall` and use colon syntax. Tests forbid plain `pcall(function` in operation code and `pcall(obj.method, obj)`.

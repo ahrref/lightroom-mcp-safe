@@ -26,7 +26,7 @@
 Lightroom Classic 15 أو 16 على Windows، وNode.js 20 أو أحدث.
 
 ### التثبيت على Windows
-1. نزّل `lightroom-mcp-safe-v1.0.5.zip` من صفحة Releases وفك ضغطه.
+1. نزّل `lightroom-mcp-safe-v1.0.6.zip` من صفحة Releases وفك ضغطه.
 2. شغّل:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\install.ps1 -Media "D:\Photos" -Output "D:\Exports"

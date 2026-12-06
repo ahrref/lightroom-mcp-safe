@@ -92,4 +92,28 @@ Core.registerOp("test.boom", "read", function() error("C:\\Users\\ahmed\\secret\
 ok, res = Core.run({ op = "test.boom", level = "read", exp = Core.nowMs() + 1000 })
 check(not ok and not res.message:find("Users") and not res.message:find("/home/u"), "errors scrubbed: " .. res.message)
 
+-- Discovery: ports are tried one after another and only a port that answers gets its own polling task.
+do
+  local tried, started = {}, {}
+  mocks.LrHttp.post = function(url)
+    local port = tonumber(url:match(":(%d+)/"))
+    tried[#tried + 1] = port
+    if port ~= Core.basePort + 3 then return nil, nil end
+    local inner = Json.encode({ t = "idle", replyTo = "x", ts = Core.nowMs() })
+    return Json.encode({ body = inner, sig = "bad" }), { status = 200 }
+  end
+  mocks.LrTasks.startAsyncTask = function(_, name) started[#started + 1] = name end
+  -- Accept any answer for this check by stubbing the answer verification.
+  local realOpen = Bridge.openAnswer
+  Bridge.openAnswer = function() return { t = "idle" } end
+  Core.secret = string.rep("ab", 32)
+  Bridge.discover()
+  check(#tried == Bridge.PORT_COUNT, "every port tried once per sweep")
+  check(#started == 1 and started[1]:find(tostring(Core.basePort + 3)), "only the answering port gets a task")
+  tried, started = {}, {}
+  Bridge.discover()
+  check(#tried == Bridge.PORT_COUNT - 1 and #started == 0, "an active port is not probed or started again")
+  Bridge.openAnswer = realOpen
+end
+
 print("OK " .. n)
