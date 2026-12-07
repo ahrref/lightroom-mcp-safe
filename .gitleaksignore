@@ -1,2 +1,3 @@
-# Known false positive: a dummy native-HMAC self-test key (0123456789abcdef repeated) in commit 7eff30b, replaced in the next commit.
-7eff30bca45b0472ae52a5aae6936d42ecb3973f:src/plugin/lightroom-mcp-safe.lrplugin/Crypto.lua:generic-api-key:23
+# Known false positive: a dummy native-HMAC self-test key (0123456789abcdef repeated) in commit fa3e06c, replaced in a later commit.
+# (Commit ids changed when the history was rewritten to remove a personal email; the old id was 7eff30b.)
+fa3e06cf256cdaaab627d511f03213b786d33d0b:src/plugin/lightroom-mcp-safe.lrplugin/Crypto.lua:generic-api-key:23
