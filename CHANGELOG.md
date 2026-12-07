@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The repository is now public. Added CONTRIBUTING.md, issue and pull request templates; security reports go through GitHub private vulnerability reporting.
+
 ## 1.0.10 - 2026-12-07
 - New opt-in switch `setup --no-remove-approval`: photos_remove_from_catalog runs without the Approve dialog (files on disk are never deleted, at most 500 photos per call). Defaults to asking; undo with `--remove-approval`. Resetting edits and deleting masks still ask.
 - Status (lr_status, the plugin status window and setup output) shows the switch.

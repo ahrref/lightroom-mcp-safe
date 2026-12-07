@@ -22,4 +22,4 @@
 - The plugin cannot be exercised by automated tests inside Lightroom; the Lua code is tested under Lua 5.1 with mocked SDK modules. See `docs/LR-TEST-CHECKLIST.md` for the manual checks.
 
 ## Reporting
-Report vulnerabilities privately to the repository owner (353821867+ahrref@users.noreply.github.com). Do not open public issues for security problems.
+Report vulnerabilities privately through GitHub: the repository's **Security** tab → **Report a vulnerability** (private vulnerability reporting). Do not open public issues for security problems.

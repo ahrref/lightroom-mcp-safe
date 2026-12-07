@@ -56,6 +56,9 @@ node scripts/smoke.mjs     # MCP over stdio
 ```
 الخادم في `src/server/` (TypeScript)، والإضافة في `src/plugin/lightroom-mcp-safe.lrplugin/` (Lua 5.1)، والعمليات في ملفات `Ops*.lua`. لإضافة عملية: `reg("name", level, fn)` في الإضافة، وتعريف أداة في `src/server/tools/`. اختبار contract يفشل إن اختلفا. اختبار طرف لطرف يشغّل كود الإضافة الحقيقي على Lua 5.1 مع محاكاة Lightroom ويتصل بالخادم الحقيقي.
 
+### المساهمة
+المشروع مفتوح للمساهمة من الجميع: اقرأ [CONTRIBUTING.md](CONTRIBUTING.md). أبلغ عن الثغرات الأمنية بشكل خاص (انظر [SECURITY.md](SECURITY.md)).
+
 ---
 
 ## English
@@ -83,6 +86,9 @@ npm ci && npm run check
 node scripts/smoke.mjs
 ```
 The end-to-end test runs the real plugin Lua under `lua5.1`, with mocked Lightroom SDK modules, against the real HTTP bridge.
+
+### Contributing
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately (see [SECURITY.md](SECURITY.md)).
 
 ### License
 MIT © 2026 Ahmed Aref. Not affiliated with or endorsed by Adobe.

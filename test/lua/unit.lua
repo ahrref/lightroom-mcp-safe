@@ -69,7 +69,7 @@ fails(function() Core.checkPath("media", "/home/u/Photos/a\0.jpg") end, "PATH_DE
 
 -- Native paths
 Core.isWindows = true
-check(Core.nativePath("C:/Users/AH/a b/x.ARW") == "C:\\Users\\AH\\a b\\x.ARW", "windows native path")
+check(Core.nativePath("C:/Users/me/a b/x.ARW") == "C:\\Users\\me\\a b\\x.ARW", "windows native path")
 Core.isWindows = false
 check(Core.nativePath("/home/u/x.jpg") == "/home/u/x.jpg", "posix path unchanged")
 
